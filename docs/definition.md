@@ -1110,17 +1110,3 @@ La inteligencia artificial fue utilizada como herramienta de apoyo y no como sus
 El contenido generado como apoyo fue revisado y adaptado por el equipo antes de incorporarse al proyecto. El equipo será responsable de comprender y poder explicar el contenido de la documentación y del código desarrollado.
 
 La inteligencia artificial no será utilizada para reemplazar la participación de los integrantes en el desarrollo, revisión, pruebas, sustentación y toma de decisiones del proyecto.
-## 15. Persistencia de datos y sincronización híbrida
-
-SplitPay combina almacenamiento en la nube y persistencia local para garantizar continuidad operativa con y sin conexión a internet:
-
-* **Nube (Cloud Firestore):** Almacena grupos, gastos y registros compartidos en tiempo real, con control de acceso basado en roles mediante reglas de seguridad (`firestore.rules`).
-* **Local (SQLite / `sqflite` + FFI):** Mantiene una base de datos relacional local multiplataforma para consultar y registrar información cuando no hay conectividad.
-* **Almacenamiento seguro y preferencias:** Utiliza `flutter_secure_storage` para datos sensibles/tokens y `shared_preferences` para preferencias locales del usuario.
-* **Política híbrida:** El repositorio coordina la lectura y escritura entre Firestore (en línea) y SQLite (fuera de línea) para mantener la coherencia de los datos.
-
-## 16. Distribución de responsabilidades del equipo
-
-* **John Anderson Muñoz Rueda:** Persistencia local y arquitectura del repositorio.
-* **Daniela Estrada Mesa:** Autenticación y seguridad.
-* **Ester Sofía Londoño:** Interfaz de usuario, documentación y sustentación técnica.

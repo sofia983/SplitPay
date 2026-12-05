@@ -1,16 +1,17 @@
-# SplitPay — Gestión Colaborativa de Gastos Compartidos
+# split_pay
 
-Aplicación móvil multiplataforma desarrollada en **Flutter y Dart** para registrar, dividir y consultar gastos compartidos en grupo, con soporte para conversión de divisas en tiempo real y funcionamiento sin conexión (*offline-first*).
+A new Flutter project.
 
-## Requisitos previos
+## Getting Started
 
-* Flutter SDK `>= 3.3.0` y Dart SDK
-* Cuenta activa en Firebase (Authentication + Cloud Firestore)
-* Google Chrome, Windows o emulador Android
+This project is a starting point for a Flutter application.
 
-## Configuración e instalación
+A few resources to get you started if this is your first Flutter project:
 
-1. Clonar el repositorio:
-   ```bash
-   git clone [https://github.com/sofia983/SplitPay.git](https://github.com/sofia983/SplitPay.git)
-   cd SplitPay
+- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
+- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
+- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+
+For help getting started with Flutter development, view the
+[online documentation](https://docs.flutter.dev/), which offers tutorials,
+samples, guidance on mobile development, and a full API reference.
