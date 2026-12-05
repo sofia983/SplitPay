@@ -10,21 +10,33 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
+
   # Nube (Firebase)
   firebase_core: ^3.6.0
   firebase_auth: ^5.3.1
   cloud_firestore: ^5.4.4
-  # Almacenamiento Local y Seguro
+
+  # Almacenamiento local y seguro
   sqflite: ^2.3.3+1
   sqflite_common_ffi: ^2.3.3
   sqflite_common_ffi_web: ^0.4.5+1
   path: ^1.9.0
   shared_preferences: ^2.3.2
   flutter_secure_storage: ^9.2.2
-  # API REST y Conectividad
+
+  # API REST y conectividad
   http: ^1.2.2
   connectivity_plus: ^6.0.5
-  # Notificaciones Locales
+
+  # Notificaciones locales
   flutter_local_notifications: ^17.2.3
-  # Gestión de estado limpia
-  provider: ^6.1.2
+
+  # Biblioteca Material independiente
+  material_ui: ^1.11.1
+
+dev_dependencies:
+  sqflite_common_ffi: 2.4.7
+  flutter_test:
+    sdk: flutter
+  connectivity_plus_platform_interface: any
+  shared_preferences_platform_interface: any

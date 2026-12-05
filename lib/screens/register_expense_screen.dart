@@ -1,36 +1,24 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class RegisterExpenseScreen extends StatefulWidget {
   const RegisterExpenseScreen({super.key});
 
   @override
-  State<RegisterExpenseScreen> createState() =>
-      _RegisterExpenseScreenState();
+  State<RegisterExpenseScreen> createState() => _RegisterExpenseScreenState();
 }
 
-class _RegisterExpenseScreenState
-    extends State<RegisterExpenseScreen> {
-  final TextEditingController _descriptionController =
-      TextEditingController();
+class _RegisterExpenseScreenState extends State<RegisterExpenseScreen> {
+  final TextEditingController _descriptionController = TextEditingController();
 
-  final TextEditingController _amountController =
-      TextEditingController();
+  final TextEditingController _amountController = TextEditingController();
 
   String _selectedCurrency = 'COP';
   String _selectedPayer = 'Juan';
   String _selectedDate = '24/09/2026';
 
-  final List<String> _participants = [
-    'Juan',
-    'Ana',
-    'Luis',
-  ];
+  final List<String> _participants = ['Juan', 'Ana', 'Luis'];
 
-  final Set<String> _selectedParticipants = {
-    'Juan',
-    'Ana',
-    'Luis',
-  };
+  final Set<String> _selectedParticipants = {'Juan', 'Ana', 'Luis'};
 
   @override
   void dispose() {
@@ -82,20 +70,13 @@ class _RegisterExpenseScreenState
         elevation: 0,
         title: const Text(
           'Registrar gasto',
-          style: TextStyle(
-            fontWeight: FontWeight.w800,
-          ),
+          style: TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
 
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            20,
-            20,
-            20,
-            30,
-          ),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 30),
           children: [
             const Text(
               'Nuevo gasto',
@@ -110,10 +91,7 @@ class _RegisterExpenseScreenState
 
             const Text(
               'Completa la información del gasto compartido.',
-              style: TextStyle(
-                color: Color(0xFF777687),
-                fontSize: 14,
-              ),
+              style: TextStyle(color: Color(0xFF777687), fontSize: 14),
             ),
 
             const SizedBox(height: 22),
@@ -123,9 +101,7 @@ class _RegisterExpenseScreenState
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(
-                  color: const Color(0xFFE8E6F0),
-                ),
+                border: Border.all(color: const Color(0xFFE8E6F0)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,9 +122,7 @@ class _RegisterExpenseScreenState
                     decoration: InputDecoration(
                       labelText: 'Descripción',
                       hintText: 'Ej. Mercado',
-                      prefixIcon: const Icon(
-                        Icons.receipt_long_outlined,
-                      ),
+                      prefixIcon: const Icon(Icons.receipt_long_outlined),
                       filled: true,
                       fillColor: const Color(0xFFF8F7FC),
                       border: OutlineInputBorder(
@@ -166,9 +140,7 @@ class _RegisterExpenseScreenState
                     decoration: InputDecoration(
                       labelText: 'Valor',
                       hintText: '120000',
-                      prefixIcon: const Icon(
-                        Icons.attach_money_rounded,
-                      ),
+                      prefixIcon: const Icon(Icons.attach_money_rounded),
                       filled: true,
                       fillColor: const Color(0xFFF8F7FC),
                       border: OutlineInputBorder(
@@ -185,9 +157,7 @@ class _RegisterExpenseScreenState
                     initialValue: _selectedCurrency,
                     decoration: InputDecoration(
                       labelText: 'Moneda',
-                      prefixIcon: const Icon(
-                        Icons.payments_outlined,
-                      ),
+                      prefixIcon: const Icon(Icons.payments_outlined),
                       filled: true,
                       fillColor: const Color(0xFFF8F7FC),
                       border: OutlineInputBorder(
@@ -204,10 +174,7 @@ class _RegisterExpenseScreenState
                         value: 'USD',
                         child: Text('Dólar estadounidense (USD)'),
                       ),
-                      DropdownMenuItem(
-                        value: 'EUR',
-                        child: Text('Euro (EUR)'),
-                      ),
+                      DropdownMenuItem(value: 'EUR', child: Text('Euro (EUR)')),
                     ],
                     onChanged: (value) {
                       if (value == null) {
@@ -229,9 +196,7 @@ class _RegisterExpenseScreenState
                     child: InputDecorator(
                       decoration: InputDecoration(
                         labelText: 'Fecha',
-                        prefixIcon: const Icon(
-                          Icons.calendar_today_outlined,
-                        ),
+                        prefixIcon: const Icon(Icons.calendar_today_outlined),
                         filled: true,
                         fillColor: const Color(0xFFF8F7FC),
                         border: OutlineInputBorder(
@@ -265,9 +230,7 @@ class _RegisterExpenseScreenState
                   DropdownButtonFormField<String>(
                     initialValue: _selectedPayer,
                     decoration: InputDecoration(
-                      prefixIcon: const Icon(
-                        Icons.person_outline_rounded,
-                      ),
+                      prefixIcon: const Icon(Icons.person_outline_rounded),
                       filled: true,
                       fillColor: const Color(0xFFF8F7FC),
                       border: OutlineInputBorder(
@@ -306,27 +269,24 @@ class _RegisterExpenseScreenState
                   const SizedBox(height: 8),
 
                   // Lista sencilla de participantes.
-                  ..._participants.map(
-                    (person) {
-                      return CheckboxListTile(
-                        value: _selectedParticipants.contains(person),
-                        onChanged: (selected) {
-                          setState(() {
-                            if (selected == true) {
-                              _selectedParticipants.add(person);
-                            } else {
-                              _selectedParticipants.remove(person);
-                            }
-                          });
-                        },
-                        title: Text(person),
-                        contentPadding: EdgeInsets.zero,
-                        activeColor: const Color(0xFF6C3FE8),
-                        controlAffinity:
-                            ListTileControlAffinity.leading,
-                      );
-                    },
-                  ),
+                  ..._participants.map((person) {
+                    return CheckboxListTile(
+                      value: _selectedParticipants.contains(person),
+                      onChanged: (selected) {
+                        setState(() {
+                          if (selected == true) {
+                            _selectedParticipants.add(person);
+                          } else {
+                            _selectedParticipants.remove(person);
+                          }
+                        });
+                      },
+                      title: Text(person),
+                      contentPadding: EdgeInsets.zero,
+                      activeColor: const Color(0xFF6C3FE8),
+                      controlAffinity: ListTileControlAffinity.leading,
+                    );
+                  }),
 
                   const SizedBox(height: 18),
 
@@ -335,9 +295,7 @@ class _RegisterExpenseScreenState
                     height: 54,
                     child: ElevatedButton.icon(
                       onPressed: _saveExpense,
-                      icon: const Icon(
-                        Icons.check_circle_outline_rounded,
-                      ),
+                      icon: const Icon(Icons.check_circle_outline_rounded),
                       label: const Text(
                         'Guardar gasto',
                         style: TextStyle(

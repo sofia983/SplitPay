@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'group_detail_screen.dart';
 import 'register_expense_screen.dart';
@@ -16,16 +16,12 @@ class SummaryScreen extends StatelessWidget {
         elevation: 0,
         title: const Text(
           'Resumen',
-          style: TextStyle(
-            fontWeight: FontWeight.w800,
-          ),
+          style: TextStyle(fontWeight: FontWeight.w800),
         ),
         actions: [
           IconButton(
             onPressed: () {},
-            icon: const Icon(
-              Icons.notifications_none_rounded,
-            ),
+            icon: const Icon(Icons.notifications_none_rounded),
           ),
           const SizedBox(width: 8),
         ],
@@ -33,12 +29,7 @@ class SummaryScreen extends StatelessWidget {
 
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            20,
-            18,
-            20,
-            100,
-          ),
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 100),
           children: [
             const Text(
               '¡Hola! 👋',
@@ -53,10 +44,7 @@ class SummaryScreen extends StatelessWidget {
 
             const Text(
               'Aquí tienes un resumen general de tus gastos.',
-              style: TextStyle(
-                color: Color(0xFF777687),
-                fontSize: 14,
-              ),
+              style: TextStyle(color: Color(0xFF777687), fontSize: 14),
             ),
 
             const SizedBox(height: 22),
@@ -66,18 +54,14 @@ class SummaryScreen extends StatelessWidget {
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [
-                    Color(0xFF8050EA),
-                    Color(0xFF5D31D2),
-                  ],
+                  colors: [Color(0xFF8050EA), Color(0xFF5D31D2)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF6C3FE8)
-                        .withValues(alpha: 0.25),
+                    color: const Color(0xFF6C3FE8).withValues(alpha: 0.25),
                     blurRadius: 18,
                     offset: const Offset(0, 8),
                   ),
@@ -88,10 +72,7 @@ class SummaryScreen extends StatelessWidget {
                 children: [
                   Text(
                     'Total gastado',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: Colors.white70, fontSize: 14),
                   ),
                   SizedBox(height: 8),
                   Text(
@@ -113,10 +94,7 @@ class SummaryScreen extends StatelessWidget {
                       SizedBox(width: 6),
                       Text(
                         '+ \$120.000 este mes',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                        ),
+                        style: TextStyle(color: Colors.white, fontSize: 13),
                       ),
                     ],
                   ),
@@ -255,9 +233,7 @@ class SummaryScreen extends StatelessWidget {
         icon: const Icon(Icons.add_rounded),
         label: const Text(
           'Registrar gasto',
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-          ),
+          style: TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
     );
@@ -295,19 +271,12 @@ class _SummaryCard extends StatelessWidget {
           CircleAvatar(
             radius: 17,
             backgroundColor: iconColor,
-            child: Icon(
-              icon,
-              color: Colors.white,
-              size: 18,
-            ),
+            child: Icon(icon, color: Colors.white, size: 18),
           ),
           const SizedBox(height: 12),
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Color(0xFF666575),
-            ),
+            style: const TextStyle(fontSize: 12, color: Color(0xFF666575)),
           ),
           const SizedBox(height: 5),
           Text(
@@ -366,9 +335,7 @@ class _GroupCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: const Color(0xFFE8E7EF),
-            ),
+            border: Border.all(color: const Color(0xFFE8E7EF)),
           ),
           child: Row(
             children: [
@@ -379,11 +346,7 @@ class _GroupCard extends StatelessWidget {
                   color: iconBackground,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: Icon(
-                  icon,
-                  color: const Color(0xFF5E4C8D),
-                  size: 30,
-                ),
+                child: Icon(icon, color: const Color(0xFF5E4C8D), size: 30),
               ),
 
               const SizedBox(width: 14),
@@ -437,10 +400,7 @@ class _GroupCard extends StatelessWidget {
 
               const SizedBox(width: 8),
 
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: Color(0xFF9B9AA7),
-              ),
+              const Icon(Icons.chevron_right_rounded, color: Color(0xFF9B9AA7)),
             ],
           ),
         ),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ExpenseDetailScreen extends StatelessWidget {
   final String description;
@@ -28,30 +28,20 @@ class ExpenseDetailScreen extends StatelessWidget {
         elevation: 0,
         title: const Text(
           'Detalle del gasto',
-          style: TextStyle(
-            fontWeight: FontWeight.w800,
-          ),
+          style: TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
 
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            20,
-            20,
-            20,
-            30,
-          ),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 30),
           children: [
             // Encabezado del gasto.
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [
-                    Color(0xFF8050EA),
-                    Color(0xFF5D31D2),
-                  ],
+                  colors: [Color(0xFF8050EA), Color(0xFF5D31D2)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -100,10 +90,7 @@ class ExpenseDetailScreen extends StatelessWidget {
 
                   Text(
                     currency,
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 13,
-                    ),
+                    style: const TextStyle(color: Colors.white70, fontSize: 13),
                   ),
                 ],
               ),
@@ -117,9 +104,7 @@ class ExpenseDetailScreen extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: const Color(0xFFE8E6F0),
-                ),
+                border: Border.all(color: const Color(0xFFE8E6F0)),
               ),
               child: Column(
                 children: [
@@ -158,46 +143,36 @@ class ExpenseDetailScreen extends StatelessWidget {
             const SizedBox(height: 12),
 
             Container(
-              padding: const EdgeInsets.symmetric(
-                vertical: 8,
-              ),
+              padding: const EdgeInsets.symmetric(vertical: 8),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: const Color(0xFFE8E6F0),
-                ),
+                border: Border.all(color: const Color(0xFFE8E6F0)),
               ),
               child: Column(
-                children: participants.map(
-                  (person) {
-                    return ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor:
-                            const Color(0xFFEDE7FF),
-                        foregroundColor:
-                            const Color(0xFF6C3FE8),
-                        child: Text(
-                          person.substring(0, 1),
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
+                children: participants.map((person) {
+                  return ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: const Color(0xFFEDE7FF),
+                      foregroundColor: const Color(0xFF6C3FE8),
+                      child: Text(
+                        person.substring(0, 1),
+                        style: const TextStyle(fontWeight: FontWeight.w800),
                       ),
-                      title: Text(
-                        person,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF25243A),
-                        ),
+                    ),
+                    title: Text(
+                      person,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF25243A),
                       ),
-                      trailing: const Icon(
-                        Icons.check_circle_rounded,
-                        color: Color(0xFF2E8B62),
-                      ),
-                    );
-                  },
-                ).toList(),
+                    ),
+                    trailing: const Icon(
+                      Icons.check_circle_rounded,
+                      color: Color(0xFF2E8B62),
+                    ),
+                  );
+                }).toList(),
               ),
             ),
 
@@ -213,10 +188,7 @@ class ExpenseDetailScreen extends StatelessWidget {
               child: const Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    Icons.info_outline_rounded,
-                    color: Color(0xFF3478D5),
-                  ),
+                  Icon(Icons.info_outline_rounded, color: Color(0xFF3478D5)),
                   SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -262,11 +234,7 @@ class _DetailRow extends StatelessWidget {
             color: const Color(0xFFF0E8FF),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(
-            icon,
-            color: const Color(0xFF6C3FE8),
-            size: 21,
-          ),
+          child: Icon(icon, color: const Color(0xFF6C3FE8), size: 21),
         ),
 
         const SizedBox(width: 13),
@@ -274,10 +242,7 @@ class _DetailRow extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(
-              color: Color(0xFF777687),
-              fontSize: 13,
-            ),
+            style: const TextStyle(color: Color(0xFF777687), fontSize: 13),
           ),
         ),
 

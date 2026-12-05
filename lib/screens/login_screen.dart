@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'summary_screen.dart';
 
@@ -28,9 +28,7 @@ class _LoginScreenState extends State<LoginScreen> {
     // Firebase Authentication se implementará en una etapa posterior.
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(
-        builder: (context) => const SummaryScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => const SummaryScreen()),
     );
   }
 
@@ -40,10 +38,7 @@ class _LoginScreenState extends State<LoginScreen> {
       backgroundColor: const Color(0xFFF7F7FB),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 24,
-            vertical: 40,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -55,10 +50,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 height: 82,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFF8A5CF6),
-                      Color(0xFF5D32D6),
-                    ],
+                    colors: [Color(0xFF8A5CF6), Color(0xFF5D32D6)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -95,10 +87,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const Text(
                 'Organiza tus gastos compartidos',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 15,
-                  color: Color(0xFF777687),
-                ),
+                style: TextStyle(fontSize: 15, color: Color(0xFF777687)),
               ),
 
               const SizedBox(height: 40),
@@ -109,9 +98,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: const Color(0xFFE9E7F0),
-                  ),
+                  border: Border.all(color: const Color(0xFFE9E7F0)),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.05),
@@ -136,10 +123,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     const Text(
                       'Ingresa tus datos para continuar',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Color(0xFF777687),
-                      ),
+                      style: TextStyle(fontSize: 14, color: Color(0xFF777687)),
                     ),
 
                     const SizedBox(height: 25),
@@ -150,9 +134,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       decoration: InputDecoration(
                         labelText: 'Correo electrónico',
                         hintText: 'ejemplo@correo.com',
-                        prefixIcon: const Icon(
-                          Icons.email_outlined,
-                        ),
+                        prefixIcon: const Icon(Icons.email_outlined),
                         filled: true,
                         fillColor: const Color(0xFFF8F7FC),
                         border: OutlineInputBorder(
@@ -169,9 +151,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       obscureText: _obscurePassword,
                       decoration: InputDecoration(
                         labelText: 'Contraseña',
-                        prefixIcon: const Icon(
-                          Icons.lock_outline_rounded,
-                        ),
+                        prefixIcon: const Icon(Icons.lock_outline_rounded),
                         suffixIcon: IconButton(
                           onPressed: () {
                             setState(() {
@@ -225,10 +205,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const Text(
                 'En esta versión inicial la autenticación es simulada.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFF9998A5),
-                ),
+                style: TextStyle(fontSize: 12, color: Color(0xFF9998A5)),
               ),
             ],
           ),

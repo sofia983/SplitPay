@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'expense_detail_screen.dart';
 
@@ -22,30 +22,20 @@ class GroupDetailScreen extends StatelessWidget {
         elevation: 0,
         title: Text(
           groupName,
-          style: const TextStyle(
-            fontWeight: FontWeight.w800,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
 
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            20,
-            18,
-            20,
-            30,
-          ),
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 30),
           children: [
             // Encabezado del grupo.
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [
-                    Color(0xFF8050EA),
-                    Color(0xFF5D31D2),
-                  ],
+                  colors: [Color(0xFF8050EA), Color(0xFF5D31D2)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -71,8 +61,7 @@ class GroupDetailScreen extends StatelessWidget {
 
                   Expanded(
                     child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           groupName,
@@ -155,11 +144,7 @@ class GroupDetailScreen extends StatelessWidget {
                       currency: 'COP',
                       date: '22 de septiembre de 2026',
                       payer: 'Juan',
-                      participants: [
-                        'Juan',
-                        'Ana',
-                        'Luis',
-                      ],
+                      participants: ['Juan', 'Ana', 'Luis'],
                     ),
                   ),
                 );
@@ -186,11 +171,7 @@ class GroupDetailScreen extends StatelessWidget {
                       currency: 'COP',
                       date: '18 de septiembre de 2026',
                       payer: 'Ana',
-                      participants: [
-                        'Juan',
-                        'Ana',
-                        'Luis',
-                      ],
+                      participants: ['Juan', 'Ana', 'Luis'],
                     ),
                   ),
                 );
@@ -217,11 +198,7 @@ class GroupDetailScreen extends StatelessWidget {
                       currency: 'COP',
                       date: '10 de septiembre de 2026',
                       payer: 'Luis',
-                      participants: [
-                        'Juan',
-                        'Ana',
-                        'Luis',
-                      ],
+                      participants: ['Juan', 'Ana', 'Luis'],
                     ),
                   ),
                 );
@@ -291,17 +268,11 @@ class _BalanceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            icon,
-            color: color,
-          ),
+          Icon(icon, color: color),
           const SizedBox(height: 10),
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Color(0xFF666575),
-            ),
+            style: const TextStyle(fontSize: 12, color: Color(0xFF666575)),
           ),
           const SizedBox(height: 4),
           Text(
@@ -349,9 +320,7 @@ class _ExpenseListItem extends StatelessWidget {
           padding: const EdgeInsets.all(15),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: const Color(0xFFE8E6F0),
-            ),
+            border: Border.all(color: const Color(0xFFE8E6F0)),
           ),
           child: Row(
             children: [
@@ -362,18 +331,14 @@ class _ExpenseListItem extends StatelessWidget {
                   color: iconBackground,
                   borderRadius: BorderRadius.circular(15),
                 ),
-                child: Icon(
-                  icon,
-                  color: const Color(0xFF66518F),
-                ),
+                child: Icon(icon, color: const Color(0xFF66518F)),
               ),
 
               const SizedBox(width: 13),
 
               Expanded(
                 child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       title,
@@ -404,8 +369,7 @@ class _ExpenseListItem extends StatelessWidget {
               ),
 
               Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
                     amount,
@@ -449,9 +413,7 @@ class _ContributionItem extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFE8E6F0),
-        ),
+        border: Border.all(color: const Color(0xFFE8E6F0)),
       ),
       child: Row(
         children: [
@@ -460,9 +422,7 @@ class _ContributionItem extends StatelessWidget {
             foregroundColor: const Color(0xFF6C3FE8),
             child: Text(
               name.substring(0, 1),
-              style: const TextStyle(
-                fontWeight: FontWeight.w800,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.w800),
             ),
           ),
 
@@ -491,10 +451,7 @@ class _ContributionItem extends StatelessWidget {
               const SizedBox(height: 3),
               Text(
                 percentage,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFF777687),
-                ),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF777687)),
               ),
             ],
           ),
