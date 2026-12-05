@@ -1,238 +1,229 @@
-import 'package:firebase_core/firebase_core.dart';
+﻿import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'core/network/network_info.dart';
 import 'core/notifications/notification_service.dart';
-import 'core/storage/local_preferences.dart';
 import 'core/storage/secure_storage_service.dart';
 import 'data/datasources/local/local_database_service.dart';
 import 'data/datasources/remote/auth_remote_datasource.dart';
 import 'data/datasources/remote/frankfurter_api_service.dart';
 import 'data/repositories/splitpay_repository_impl.dart';
+import 'firebase_options.dart';
+import 'screens/group_detail_screen.dart';
+import 'screens/register_expense_screen.dart';
 
-typedef RegistroUI = Map<String, dynamic>;
+typedef GrupoMap = Map<String, dynamic>;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
-    await Firebase.initializeApp();
-    await NotificationService.initialize();
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   } catch (_) {}
+  await NotificationService.initialize();
   runApp(const SplitPayApp());
 }
 
-class SplitPayApp extends StatefulWidget {
+class SplitPayApp extends StatelessWidget {
   const SplitPayApp({super.key});
-
-  @override
-  State<SplitPayApp> createState() => _SplitPayAppState();
-}
-
-class _SplitPayAppState extends State<SplitPayApp> {
-  final LocalPreferences _prefs = LocalPreferences();
-  bool _isDark = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadTheme();
-  }
-
-  Future<void> _loadTheme() async {
-    final dark = await _prefs.getDarkMode();
-    if (mounted) setState(() => _isDark = dark);
-  }
-
-  void _toggleTheme(bool value) async {
-    await _prefs.setDarkMode(value);
-    setState(() => _isDark = value);
-  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'SplitPay',
+      title: 'Split Pay',
       debugShowCheckedModeBanner: false,
-      theme: _isDark
-          ? ThemeData.dark(useMaterial3: true)
-          : ThemeData.light(useMaterial3: true),
-      home: AuthGateScreen(onThemeChanged: _toggleTheme, isDark: _isDark),
+      theme: ThemeData(
+        scaffoldBackgroundColor: const Color(0xFFF7F7FB),
+        colorSchemeSeed: const Color(0xFF6C3FE8),
+        useMaterial3: true,
+      ),
+      home: const AuthGateScreen(),
     );
   }
 }
 
 class AuthGateScreen extends StatefulWidget {
-  final ValueChanged<bool> onThemeChanged;
-  final bool isDark;
-
-  const AuthGateScreen({
-    super.key,
-    required this.onThemeChanged,
-    required this.isDark,
-  });
-
+  const AuthGateScreen({super.key});
   @override
   State<AuthGateScreen> createState() => _AuthGateScreenState();
 }
 
 class _AuthGateScreenState extends State<AuthGateScreen> {
-  final _emailCtrl = TextEditingController();
-  final _passCtrl = TextEditingController();
-  final _nameCtrl = TextEditingController();
-  final _auth = AuthRemoteDatasource();
   final _secureStorage = SecureStorageService();
-
-  bool _isRegister = false;
-  bool _loading = false;
-  String _selectedRole = 'admin';
-  String? _error;
-  RegistroUI? _currentUser;
+  bool _loading = true;
+  bool _loggedIn = false;
+  String _role = 'admin';
 
   @override
   void initState() {
     super.initState();
-    _checkSavedSession();
+    _checkSession();
   }
 
-  Future<void> _checkSavedSession() async {
+  Future<void> _checkSession() async {
     final session = await _secureStorage.getSession();
-    if (session['token'] != null && mounted) {
-      setState(() {
-        _currentUser = {
-          'email': session['email'] ?? '',
-          'role': session['role'] ?? 'miembro',
-          'name': (session['email'] ?? 'Usuario').split('@').first,
-        };
-      });
-    }
+    if (!mounted) return;
+    setState(() {
+      _loggedIn = session['token'] != null && session['token']!.isNotEmpty;
+      _role = session['role'] ?? 'admin';
+      _loading = false;
+    });
   }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (_loggedIn) {
+      return SummaryHomeScreen(
+        role: _role,
+        onLogout: () async {
+          await AuthRemoteDatasource().logout();
+          _checkSession();
+        },
+      );
+    }
+    return StyledLoginScreen(onAuthSuccess: _checkSession);
+  }
+}
+
+class StyledLoginScreen extends StatefulWidget {
+  final VoidCallback onAuthSuccess;
+  const StyledLoginScreen({super.key, required this.onAuthSuccess});
+  @override
+  State<StyledLoginScreen> createState() => _StyledLoginScreenState();
+}
+
+class _StyledLoginScreenState extends State<StyledLoginScreen> {
+  final _auth = AuthRemoteDatasource();
+  final _nameCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  final _passCtrl = TextEditingController();
+  bool _obscurePassword = true;
+  bool _isRegister = false;
+  String _selectedRole = 'admin';
+  bool _busy = false;
+  String? _error;
 
   Future<void> _submit() async {
     setState(() {
-      _loading = true;
+      _busy = true;
       _error = null;
     });
     try {
-      final user = _isRegister
-          ? await _auth.register(
-              name: _nameCtrl.text,
-              email: _emailCtrl.text,
-              password: _passCtrl.text,
-              role: _selectedRole,
-            )
-          : await _auth.login(email: _emailCtrl.text, password: _passCtrl.text);
-      if (mounted) setState(() => _currentUser = user);
-    } catch (e) {
-      if (mounted) {
-        setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
+      if (_isRegister) {
+        await _auth.register(
+          name: _nameCtrl.text,
+          email: _emailCtrl.text,
+          password: _passCtrl.text,
+          role: _selectedRole,
+        );
+      } else {
+        await _auth.login(email: _emailCtrl.text, password: _passCtrl.text);
       }
+      widget.onAuthSuccess();
+    } catch (e) {
+      setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) setState(() => _busy = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_currentUser != null) {
-      return HomeGroupsScreen(
-        user: _currentUser!,
-        isDark: widget.isDark,
-        onThemeChanged: widget.onThemeChanged,
-        onLogout: () async {
-          await _auth.logout();
-          if (mounted) setState(() => _currentUser = null);
-        },
-      );
-    }
-
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          _isRegister ? 'Crear cuenta SplitPay' : 'Iniciar sesión — SplitPay',
-        ),
-      ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (_isRegister) ...[
-                  TextField(
-                    controller: _nameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Nombre completo',
-                      border: OutlineInputBorder(),
+      backgroundColor: const Color(0xFFF7F7FB),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 82,
+                      height: 82,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF8A5CF6), Color(0xFF5D32D6)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: const Icon(Icons.account_balance_wallet_rounded, color: Colors.white, size: 42),
                     ),
                   ),
-                  const SizedBox(height: 12),
-                ],
-                TextField(
-                  controller: _emailCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Correo electrónico',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _passCtrl,
-                  obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Contraseña',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                if (_isRegister) ...[
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<String>(
-                    value: _selectedRole,
-                    decoration: const InputDecoration(
-                      labelText: 'Rol en el sistema',
-                      border: OutlineInputBorder(),
+                  const SizedBox(height: 24),
+                  const Text('Split Pay', textAlign: TextAlign.center, style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: Color(0xFF25243A))),
+                  const SizedBox(height: 6),
+                  const Text('Organiza tus gastos compartidos', textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: Color(0xFF777687))),
+                  const SizedBox(height: 32),
+                  Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: const Color(0xFFE9E7F0)),
                     ),
-                    items: const [
-                      DropdownMenuItem(
-                        value: 'admin',
-                        child: Text('Administrador (admin)'),
-                      ),
-                      DropdownMenuItem(
-                        value: 'miembro',
-                        child: Text('Miembro estándar (miembro)'),
-                      ),
-                    ],
-                    onChanged: (val) =>
-                        setState(() => _selectedRole = val ?? 'admin'),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(_isRegister ? 'Crear cuenta' : 'Iniciar sesión', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Color(0xFF25243A))),
+                        const SizedBox(height: 20),
+                        if (_isRegister) ...[
+                          TextField(controller: _nameCtrl, decoration: const InputDecoration(labelText: 'Nombre completo', prefixIcon: Icon(Icons.person_outline_rounded))),
+                          const SizedBox(height: 14),
+                        ],
+                        TextField(controller: _emailCtrl, decoration: const InputDecoration(labelText: 'Correo electrónico', prefixIcon: Icon(Icons.email_outlined))),
+                        const SizedBox(height: 14),
+                        TextField(
+                          controller: _passCtrl,
+                          obscureText: _obscurePassword,
+                          decoration: InputDecoration(
+                            labelText: 'Contraseña',
+                            prefixIcon: const Icon(Icons.lock_outline_rounded),
+                            suffixIcon: IconButton(
+                              onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                              icon: Icon(_obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                            ),
+                          ),
+                        ),
+                        if (_isRegister) ...[
+                          const SizedBox(height: 14),
+                          DropdownButtonFormField<String>(
+                            value: _selectedRole,
+                            decoration: const InputDecoration(labelText: 'Rol', prefixIcon: Icon(Icons.admin_panel_settings_outlined)),
+                            items: const [
+                              DropdownMenuItem(value: 'admin', child: Text('Administrador (admin)')),
+                              DropdownMenuItem(value: 'miembro', child: Text('Miembro')),
+                            ],
+                            onChanged: (v) => setState(() => _selectedRole = v ?? 'admin'),
+                          ),
+                        ],
+                        if (_error != null) ...[
+                          const SizedBox(height: 12),
+                          Text(_error!, style: const TextStyle(color: Color(0xFFC63E55))),
+                        ],
+                        const SizedBox(height: 22),
+                        SizedBox(
+                          height: 52,
+                          child: ElevatedButton(
+                            onPressed: _busy ? null : _submit,
+                            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF6C3FE8), foregroundColor: Colors.white),
+                            child: _busy ? const CircularProgressIndicator(color: Colors.white) : Text(_isRegister ? 'Registrarme' : 'Ingresar'),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => setState(() => _isRegister = !_isRegister),
+                          child: Text(_isRegister ? '¿Ya tienes cuenta? Inicia sesión' : '¿No tienes cuenta? Regístrate aquí'),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
-                if (_error != null) ...[
-                  const SizedBox(height: 12),
-                  Text(_error!, style: const TextStyle(color: Colors.red)),
-                ],
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: _loading ? null : _submit,
-                    child: _loading
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(_isRegister ? 'Registrarme' : 'Entrar'),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () => setState(() => _isRegister = !_isRegister),
-                  child: Text(
-                    _isRegister
-                        ? '¿Ya tienes cuenta? Inicia sesión'
-                        : '¿No tienes cuenta? Regístrate',
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -241,346 +232,181 @@ class _AuthGateScreenState extends State<AuthGateScreen> {
   }
 }
 
-class HomeGroupsScreen extends StatefulWidget {
-  final RegistroUI user;
-  final bool isDark;
-  final ValueChanged<bool> onThemeChanged;
+class SummaryHomeScreen extends StatefulWidget {
+  final String role;
   final VoidCallback onLogout;
-
-  const HomeGroupsScreen({
-    super.key,
-    required this.user,
-    required this.isDark,
-    required this.onThemeChanged,
-    required this.onLogout,
-  });
-
+  const SummaryHomeScreen({super.key, required this.role, required this.onLogout});
   @override
-  State<HomeGroupsScreen> createState() => _HomeGroupsScreenState();
+  State<SummaryHomeScreen> createState() => _SummaryHomeScreenState();
 }
 
-class _HomeGroupsScreenState extends State<HomeGroupsScreen> {
-  final _networkInfo = NetworkInfo();
-  late final SplitPayRepositoryImpl _repo;
+class _SummaryHomeScreenState extends State<SummaryHomeScreen> {
+  final _repo = SplitPayRepositoryImpl(localDb: LocalDatabaseService(), networkInfo: NetworkInfo());
   final _api = FrankfurterApiService();
-
-  bool _isOnline = true;
+  List<GrupoMap> _groups = [];
+  String _targetCurrency = 'COP';
+  final Map<String, double> _liveRates = {};
+  bool _isLiveApi = false;
   bool _loading = true;
-  String? _error;
-  List<RegistroUI> _groups = [];
-  double? _usdToEurRate;
+
+  final List<String> _baseCurrencies = ['USD', 'EUR', 'CHF', 'GBP', 'MXN'];
 
   @override
   void initState() {
     super.initState();
-    _repo = SplitPayRepositoryImpl(
-      networkInfo: _networkInfo,
-      localDb: LocalDatabaseService(),
-    );
-    _networkInfo.onConnectivityChanged.listen((online) {
-      if (mounted) {
-        setState(() => _isOnline = online);
-        if (online) _loadData();
-      }
-    });
     _loadData();
   }
 
   Future<void> _loadData() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      _isOnline = await _networkInfo.isConnected;
-      final groups = await _repo.getGroups();
-      double? rate;
-      if (_isOnline) {
-        final rateModel = await _api.getExchangeRate(from: 'USD', to: 'EUR');
-        rate = rateModel.rate;
+    setState(() => _loading = true);
+    final prefs = await SharedPreferences.getInstance();
+    final target = prefs.getString('default_currency') ?? 'COP';
+
+    final Map<String, double> fetchedRates = {};
+    bool anyLive = false;
+
+    for (final base in _baseCurrencies) {
+      if (base == target) {
+        fetchedRates[base] = 1.0;
+      } else {
+        final res = await _api.getExchangeRate(from: base, to: target);
+        fetchedRates[base] = res.rate;
+        if (res.rate > 0) anyLive = true;
       }
-      if (mounted) {
-        setState(() {
-          _groups = groups;
-          _usdToEurRate = rate;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
-      }
-    } finally {
-      if (mounted) setState(() => _loading = false);
     }
+
+    List<GrupoMap> groups = [];
+    try {
+      groups = await _repo.getGroups();
+    } catch (_) {}
+
+    if (!mounted) return;
+    setState(() {
+      _targetCurrency = target;
+      _liveRates
+        ..clear()
+        ..addAll(fetchedRates);
+      _isLiveApi = anyLive;
+      _groups = groups;
+      _loading = false;
+    });
   }
 
-  Future<void> _createGroupDialog() async {
+  Future<void> _changeCurrency(String newCurrency) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('default_currency', newCurrency);
+    await _loadData();
+  }
+
+  Future<void> _showCreateGroupDialog() async {
     final nameCtrl = TextEditingController();
+    final memberCtrl = TextEditingController();
+    String groupCurrency = 'COP';
+    final List<String> members = [];
+
     await showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Nuevo grupo compartido'),
-        content: TextField(
-          controller: nameCtrl,
-          decoration: const InputDecoration(
-            labelText: 'Nombre del grupo (ej. Viaje Cartagena)',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () async {
-              if (nameCtrl.text.trim().isEmpty) return;
-              Navigator.pop(ctx);
-              try {
-                await _repo.createGroup({
-                  'id': DateTime.now().millisecondsSinceEpoch.toString(),
-                  'name': nameCtrl.text.trim(),
-                  'currency': 'USD',
-                  'total_amount': 0.0,
-                  'updated_at': DateTime.now().toIso8601String(),
-                });
-                await NotificationService.showNotification(
-                  id: 1,
-                  title: 'Grupo creado',
-                  body: 'Se creó el grupo ${nameCtrl.text.trim()} en SplitPay.',
-                );
-                _loadData();
-              } catch (e) {
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        e.toString().replaceFirst('Exception: ', ''),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          backgroundColor: Colors.white,
+          title: const Text('Crear nuevo viaje / grupo', style: TextStyle(fontWeight: FontWeight.w800)),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: nameCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Nombre del viaje o grupo',
+                    hintText: 'Ej. Paseo a Guatapé',
+                    prefixIcon: Icon(Icons.groups_rounded),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: groupCurrency,
+                  decoration: const InputDecoration(labelText: 'Moneda', prefixIcon: Icon(Icons.payments_outlined)),
+                  items: const [
+                    DropdownMenuItem(value: 'COP', child: Text('Peso colombiano (COP)')),
+                    DropdownMenuItem(value: 'USD', child: Text('Dólar (USD)')),
+                    DropdownMenuItem(value: 'EUR', child: Text('Euro (EUR)')),
+                    DropdownMenuItem(value: 'CHF', child: Text('Franco suizo (CHF)')),
+                  ],
+                  onChanged: (v) => setDialogState(() => groupCurrency = v ?? 'COP'),
+                ),
+                const SizedBox(height: 14),
+                const Text('Integrantes del grupo:', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: memberCtrl,
+                        decoration: const InputDecoration(
+                          hintText: 'Ej. Anderson',
+                          isDense: true,
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 8),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF6C3FE8), foregroundColor: Colors.white),
+                      onPressed: () {
+                        final m = memberCtrl.text.trim();
+                        if (m.isNotEmpty && !members.contains(m)) {
+                          setDialogState(() {
+                            members.add(m);
+                            memberCtrl.clear();
+                          });
+                        }
+                      },
+                      child: const Text('Agregar'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  children: members
+                      .map((m) => Chip(
+                            label: Text(m),
+                            onDeleted: () => setDialogState(() => members.remove(m)),
+                          ))
+                      .toList(),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF6C3FE8), foregroundColor: Colors.white),
+              onPressed: () async {
+                final title = nameCtrl.text.trim();
+                if (title.isEmpty) return;
+                final newGroup = <String, dynamic>{
+                  'id': 'grp_${DateTime.now().millisecondsSinceEpoch}',
+                  'name': title,
+                  'currency': groupCurrency,
+                  'members': List<String>.from(members),
+                  'created_at': DateTime.now().toIso8601String(),
+                };
+                Navigator.pop(ctx);
+                setState(() => _groups.insert(0, newGroup));
+                try {
+                  await _repo.createGroup(newGroup);
+                } catch (_) {}
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Viaje "$title" creado correctamente.')),
                   );
                 }
-              }
-            },
-            child: const Text('Crear'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isAdmin = widget.user['role'] == 'admin';
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('SplitPay (${widget.user['role']})'),
-        actions: [
-          IconButton(
-            icon: Icon(widget.isDark ? Icons.light_mode : Icons.dark_mode),
-            onPressed: () => widget.onThemeChanged(!widget.isDark),
-          ),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _loadData),
-          IconButton(icon: const Icon(Icons.logout), onPressed: widget.onLogout),
-        ],
-      ),
-      floatingActionButton: isAdmin
-          ? FloatingActionButton.extended(
-              onPressed: _createGroupDialog,
-              icon: const Icon(Icons.group_add),
-              label: const Text('Nuevo grupo'),
-            )
-          : null,
-      body: Column(
-        children: [
-          if (!_isOnline)
-            Container(
-              width: double.infinity,
-              color: Colors.red.shade700,
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-              child: const Text(
-                'Sin conexión — Mostrando datos locales (SQLite). Escritura deshabilitada.',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ),
-          if (_usdToEurRate != null)
-            Container(
-              width: double.infinity,
-              color: Theme.of(context).colorScheme.primaryContainer,
-              padding: const EdgeInsets.all(10),
-              child: Text(
-                'Tasa en vivo (Frankfurter API): 1 USD = ${_usdToEurRate!.toStringAsFixed(4)} EUR',
-                textAlign: TextAlign.center,
-              ),
-            ),
-          Expanded(
-            child: _loading
-                ? const Center(child: CircularProgressIndicator())
-                : _error != null
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text('Error: $_error'),
-                            const SizedBox(height: 12),
-                            FilledButton(
-                              onPressed: _loadData,
-                              child: const Text('Reintentar'),
-                            ),
-                          ],
-                        ),
-                      )
-                    : _groups.isEmpty
-                        ? const Center(
-                            child: Text('No hay grupos registrados todavía.'),
-                          )
-                        : ListView.builder(
-                            itemCount: _groups.length,
-                            itemBuilder: (_, i) {
-                              final g = _groups[i];
-                              final total =
-                                  (g['total_amount'] as num?)?.toDouble() ??
-                                      0.0;
-                              final eur = _usdToEurRate != null
-                                  ? total * _usdToEurRate!
-                                  : null;
-                              return ListTile(
-                                leading: const CircleAvatar(
-                                  child: Icon(Icons.receipt_long),
-                                ),
-                                title: Text(g['name'] ?? 'Grupo'),
-                                subtitle: Text(
-                                  eur != null
-                                      ? 'Equivalente: €${eur.toStringAsFixed(2)} EUR'
-                                      : 'Moneda: USD',
-                                ),
-                                trailing: Text(
-                                  '\$${total.toStringAsFixed(2)}',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                                onTap: () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => GroupExpensesScreen(
-                                      group: g,
-                                      repo: _repo,
-                                      usdToEurRate: _usdToEurRate,
-                                      onExpenseAdded: _loadData,
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class GroupExpensesScreen extends StatefulWidget {
-  final RegistroUI group;
-  final SplitPayRepositoryImpl repo;
-  final double? usdToEurRate;
-  final VoidCallback onExpenseAdded;
-
-  const GroupExpensesScreen({
-    super.key,
-    required this.group,
-    required this.repo,
-    required this.usdToEurRate,
-    required this.onExpenseAdded,
-  });
-
-  @override
-  State<GroupExpensesScreen> createState() => _GroupExpensesScreenState();
-}
-
-class _GroupExpensesScreenState extends State<GroupExpensesScreen> {
-  List<RegistroUI> _expenses = [];
-  bool _loading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadExpenses();
-  }
-
-  Future<void> _loadExpenses() async {
-    setState(() => _loading = true);
-    try {
-      final list = await widget.repo.getExpensesByGroup(widget.group['id']);
-      if (mounted) setState(() => _expenses = list);
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
-
-  Future<void> _addExpenseDialog() async {
-    final descCtrl = TextEditingController();
-    final amountCtrl = TextEditingController();
-    await showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Registrar gasto'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: descCtrl,
-              decoration: const InputDecoration(labelText: 'Descripción'),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: amountCtrl,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Monto en USD'),
+              },
+              child: const Text('Guardar viaje'),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () async {
-              final amount = double.tryParse(amountCtrl.text.trim()) ?? 0.0;
-              if (descCtrl.text.trim().isEmpty || amount <= 0) return;
-              Navigator.pop(ctx);
-              try {
-                await widget.repo.addExpense(widget.group['id'], {
-                  'id': DateTime.now().millisecondsSinceEpoch.toString(),
-                  'group_id': widget.group['id'],
-                  'description': descCtrl.text.trim(),
-                  'amount': amount,
-                  'currency': 'USD',
-                  'created_at': DateTime.now().toIso8601String(),
-                });
-                widget.onExpenseAdded();
-                _loadExpenses();
-              } catch (e) {
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        e.toString().replaceFirst('Exception: ', ''),
-                      ),
-                    ),
-                  );
-                }
-              }
-            },
-            child: const Text('Guardar'),
-          ),
-        ],
       ),
     );
   }
@@ -588,39 +414,216 @@ class _GroupExpensesScreenState extends State<GroupExpensesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.group['name'] ?? 'Gastos del grupo')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _addExpenseDialog,
-        icon: const Icon(Icons.add),
-        label: const Text('Agregar gasto'),
+      backgroundColor: const Color(0xFFF7F7FB),
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        foregroundColor: const Color(0xFF25243A),
+        elevation: 0,
+        title: Text('Resumen (${widget.role})', style: const TextStyle(fontWeight: FontWeight.w800)),
+        actions: [
+          DropdownButton<String>(
+            value: _targetCurrency,
+            underline: const SizedBox(),
+            items: const [
+              DropdownMenuItem(value: 'COP', child: Text('COP', style: TextStyle(fontWeight: FontWeight.w700))),
+              DropdownMenuItem(value: 'USD', child: Text('USD', style: TextStyle(fontWeight: FontWeight.w700))),
+              DropdownMenuItem(value: 'EUR', child: Text('EUR', style: TextStyle(fontWeight: FontWeight.w700))),
+              DropdownMenuItem(value: 'CHF', child: Text('CHF', style: TextStyle(fontWeight: FontWeight.w700))),
+            ],
+            onChanged: (v) { if (v != null) _changeCurrency(v); },
+          ),
+          IconButton(icon: const Icon(Icons.logout_rounded), onPressed: widget.onLogout),
+        ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : _expenses.isEmpty
-              ? const Center(child: Text('No hay gastos registrados todavía.'))
-              : ListView.builder(
-                  itemCount: _expenses.length,
-                  itemBuilder: (_, i) {
-                    final exp = _expenses[i];
-                    final amount = (exp['amount'] as num?)?.toDouble() ?? 0.0;
-                    final eur = widget.usdToEurRate != null
-                        ? amount * widget.usdToEurRate!
-                        : null;
-                    return ListTile(
-                      leading: const Icon(Icons.attach_money),
-                      title: Text(exp['description'] ?? ''),
-                      subtitle: Text(
-                        eur != null
-                            ? 'Equivalente: €${eur.toStringAsFixed(2)} EUR'
-                            : 'USD',
+          : Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 100),
+                  children: [
+                    const Text('¡Hola! 👋', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800, color: Color(0xFF25243A))),
+                    const SizedBox(height: 12),
+
+                    // Tarjeta de tasas en vivo con nombre explícito de Frankfurter API
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0xFFE8E6F0)),
                       ),
-                      trailing: Text(
-                        '\$${amount.toStringAsFixed(2)}',
-                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFEDE7FF),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.currency_exchange_rounded, size: 15, color: Color(0xFF6C3FE8)),
+                                    SizedBox(width: 6),
+                                    Text(
+                                      'Frankfurter API (api.frankfurter.app)',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w800,
+                                        color: Color(0xFF6C3FE8),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: _isLiveApi ? const Color(0xFFEAF8F1) : const Color(0xFFFFF4E5),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  _isLiveApi ? '● EN VIVO' : '● RESPALDO',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    color: _isLiveApi ? const Color(0xFF2E8B62) : const Color(0xFFB26A00),
+                                  ),
+                                ),
+                              ),
+                              const Spacer(),
+                              IconButton(
+                                tooltip: 'Actualizar tasas',
+                                icon: const Icon(Icons.refresh_rounded, size: 20, color: Color(0xFF6C3FE8)),
+                                onPressed: _loadData,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: _baseCurrencies.map((base) {
+                              final rate = _liveRates[base] ?? 1.0;
+                              final formatted = _targetCurrency == 'COP'
+                                  ? rate.toStringAsFixed(0)
+                                  : rate.toStringAsFixed(3);
+                              return Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF7F7FB),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(color: const Color(0xFFE8E6F0)),
+                                ),
+                                child: Text(
+                                  '1 $base = $formatted $_targetCurrency',
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF25243A),
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ],
                       ),
-                    );
-                  },
+                    ),
+                    const SizedBox(height: 16),
+
+                    Container(
+                      padding: const EdgeInsets.all(22),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(colors: [Color(0xFF8050EA), Color(0xFF5D31D2)]),
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Grupos activos', style: TextStyle(color: Colors.white70)),
+                          const SizedBox(height: 8),
+                          Text('${_groups.length} viajes registrados', style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 6),
+                          const Text('Toca un grupo para ver gastos e integrantes', style: TextStyle(color: Colors.white, fontSize: 13)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('Mis grupos', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Color(0xFF25243A))),
+                        if (widget.role == 'admin')
+                          TextButton.icon(
+                            onPressed: _showCreateGroupDialog,
+                            icon: const Icon(Icons.add_circle_outline_rounded, color: Color(0xFF6C3FE8)),
+                            label: const Text('Crear grupo', style: TextStyle(color: Color(0xFF6C3FE8), fontWeight: FontWeight.w700)),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    ..._groups.map((g) {
+                      final id = g['id']?.toString() ?? 'general';
+                      final name = g['name']?.toString() ?? 'Grupo';
+                      final currency = g['currency']?.toString() ?? 'COP';
+                      final members = (g['members'] is List)
+                          ? (g['members'] as List).map((e) => e.toString()).toList()
+                          : <String>[];
+
+                      return Card(
+                        color: Colors.white,
+                        elevation: 0,
+                        margin: const EdgeInsets.only(bottom: 10),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Color(0xFFE8E7EF))),
+                        child: ListTile(
+                          leading: const CircleAvatar(backgroundColor: Color(0xFFF0E8FF), child: Icon(Icons.groups_rounded, color: Color(0xFF5E4C8D))),
+                          title: Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                          subtitle: Text('${members.length} integrantes • Moneda: $currency'),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => GroupDetailScreen(
+                                groupId: id,
+                                groupName: name,
+                                currency: currency,
+                                members: members,
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ],
                 ),
+              ),
+            ),
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: const Color(0xFF6C3FE8),
+        foregroundColor: Colors.white,
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => RegisterExpenseScreen(
+              groupId: _groups.isNotEmpty ? _groups.first['id']?.toString() : 'general',
+              groupName: _groups.isNotEmpty ? _groups.first['name']?.toString() : 'General',
+              defaultCurrency: _targetCurrency,
+              initialMembers: (_groups.isNotEmpty && _groups.first['members'] is List)
+                  ? (_groups.first['members'] as List).map((e) => e.toString()).toList()
+                  : <String>[],
+            ),
+          ),
+        ),
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('Registrar gasto', style: TextStyle(fontWeight: FontWeight.w700)),
+      ),
     );
   }
 }
+

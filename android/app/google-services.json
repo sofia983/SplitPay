@@ -1,0 +1,68 @@
+{
+  "project_info": {
+    "project_number": "887544189741",
+    "project_id": "clean-app-iue",
+    "storage_bucket": "clean-app-iue.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:887544189741:android:5507be3f2e1a947bbc39a4",
+        "android_client_info": {
+          "package_name": "co.edu.iue.clean_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "887544189741-sh040ralsspquhllshjn0puj8vnot6ns.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBXP5sHLr9TfEeKTvAIIJg0cdAepfSzISk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "887544189741-sh040ralsspquhllshjn0puj8vnot6ns.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:887544189741:android:fea9bb2adfc315fcbc39a4",
+        "android_client_info": {
+          "package_name": "com.gastofacil.gastofacil"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "887544189741-sh040ralsspquhllshjn0puj8vnot6ns.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBXP5sHLr9TfEeKTvAIIJg0cdAepfSzISk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "887544189741-sh040ralsspquhllshjn0puj8vnot6ns.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

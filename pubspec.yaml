@@ -1,4 +1,4 @@
-name: split_pay
+﻿name: split_pay
 description: "A new Flutter project."
 publish_to: 'none'
 version: 0.1.0+1
@@ -40,3 +40,7 @@ dev_dependencies:
     sdk: flutter
   connectivity_plus_platform_interface: any
   shared_preferences_platform_interface: any
+
+
+flutter:
+  uses-material-design: true

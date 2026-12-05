@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+﻿import 'package:flutter/material.dart';
 
 import 'group_detail_screen.dart';
 import 'register_expense_screen.dart';
@@ -32,7 +32,7 @@ class SummaryScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 100),
           children: [
             const Text(
-              '¡Hola! 👋',
+              '¡Hola! ðŸ‘‹',
               style: TextStyle(
                 fontSize: 25,
                 fontWeight: FontWeight.w800,
@@ -408,3 +408,4 @@ class _GroupCard extends StatelessWidget {
     );
   }
 }
+

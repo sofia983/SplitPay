@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+﻿import 'package:flutter/material.dart';
 
 class ExpenseDetailScreen extends StatelessWidget {
   final String description;
@@ -259,3 +259,4 @@ class _DetailRow extends StatelessWidget {
     );
   }
 }
+
